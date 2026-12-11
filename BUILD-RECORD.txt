@@ -1,0 +1,122 @@
+# Build and check records, extracted from the build logs (paths rewritten to $ZLB_ROOT).
+# The source trees were: $ZLB_ROOT/src/zebra (v7.0.0 e8db87eb), $ZLB_ROOT/src/zallet (7a6ac77), $ZLB_ROOT/src/zallet-exp (7a6ac77 + patch).
+
+## build-zebrad.log
+label=zebrad estimate_MiB=8000 floor_MiB=2048 free_before_MiB=288768 toolchain=1.91.0 target=$ZLB_ROOT/targets/zebra jobs=4 incremental=0
+rustc: rustc 1.91.0 (f8297e351 2025-10-28)  cargo: cargo 1.91.0 (ea2d97820 2025-10-10)
+Elapsed (wall clock) time (h:mm:ss or m:ss): 10:18.19
+Maximum resident set size (kbytes): 1839892
+RESULT label=zebrad exit=0 seconds=622 free_after_MiB=287810 target_MiB=2098
+
+## build-zallet-1.95.log
+label=zallet-1.95 estimate_MiB=200 floor_MiB=2048 free_before_MiB=284766 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-root-1.95 jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet && cargo build --release --locked --bin zallet)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.28
+Maximum resident set size (kbytes): 268948
+RESULT label=zallet-1.95 exit=0 seconds=10 free_after_MiB=284729 target_MiB=38
+
+## build-zallet-zebra-1.95.log
+label=zallet-zebra-1.95 estimate_MiB=3000 floor_MiB=2048 free_before_MiB=284729 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-zebra-1.95 jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet && cargo build --release --locked --manifest-path backends/zebra/Cargo.toml --bin zallet-zebra)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 11:37.12
+Maximum resident set size (kbytes): 1364764
+RESULT label=zallet-zebra-1.95 exit=0 seconds=702 free_after_MiB=282795 target_MiB=1883
+
+## build-sqlbench2.log
+label=sqlbench2 estimate_MiB=200 floor_MiB=2048 free_before_MiB=284321 toolchain=1.95.0 target=$ZLB_ROOT/targets/sqlbench2 jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/tools/sqlbench2 && cargo build --release --offline --locked)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:58.74
+Maximum resident set size (kbytes): 369804
+RESULT label=sqlbench2 exit=0 seconds=60 free_after_MiB=283866 target_MiB=52
+
+## build-sqlbench3.log
+label=sqlbench3 estimate_MiB=200 floor_MiB=2048 free_before_MiB=282723 toolchain=1.95.0 target=$ZLB_ROOT/targets/sqlbench3 jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/tools/sqlbench3 && cargo build --release --offline --locked)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:12.52
+Maximum resident set size (kbytes): 369500
+RESULT label=sqlbench3 exit=0 seconds=81 free_after_MiB=282672 target_MiB=52
+
+## build-exp-zallet-1.95.log
+label=exp-zallet-1.95 estimate_MiB=200 floor_MiB=2048 free_before_MiB=282667 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-exp-root-1.95 jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet-exp && cargo build --release --locked --bin zallet)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:20.01
+Maximum resident set size (kbytes): 259804
+RESULT label=exp-zallet-1.95 exit=0 seconds=20 free_after_MiB=282630 target_MiB=38
+
+## build-exp-zallet-zebra-1.95.log
+label=exp-zallet-zebra-1.95 estimate_MiB=3000 floor_MiB=2048 free_before_MiB=282630 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-exp-zebra-1.95 jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet-exp && cargo build --release --locked --manifest-path backends/zebra/Cargo.toml --bin zallet-zebra)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 13:51.62
+Maximum resident set size (kbytes): 1371164
+RESULT label=exp-zallet-zebra-1.95 exit=0 seconds=834 free_after_MiB=280747 target_MiB=1883
+
+## build-exp-clippy-root.log
+label=exp-clippy-root estimate_MiB=6000 floor_MiB=2048 free_before_MiB=280747 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-exp-dev-root jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet-exp && cargo clippy --locked --all-targets -- -D warnings)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:57.57
+Maximum resident set size (kbytes): 871632
+RESULT label=exp-clippy-root exit=0 seconds=120 free_after_MiB=279678 target_MiB=1070
+
+## build-exp-clippy-zebra.log
+label=exp-clippy-zebra estimate_MiB=10000 floor_MiB=2048 free_before_MiB=279678 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-exp-dev-zebra jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet-exp && cargo clippy --locked --manifest-path backends/zebra/Cargo.toml --all-targets -- -D warnings)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+Elapsed (wall clock) time (h:mm:ss or m:ss): 8:04.25
+Maximum resident set size (kbytes): 897672
+RESULT label=exp-clippy-zebra exit=0 seconds=491 free_after_MiB=276577 target_MiB=3101
+
+## build-exp-test-root.log
+label=exp-test-root estimate_MiB=6000 floor_MiB=2048 free_before_MiB=276577 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-exp-dev-root jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet-exp && cargo test --locked)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 483 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.48s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:34.21
+Maximum resident set size (kbytes): 2264276
+RESULT label=exp-test-root exit=0 seconds=161 free_after_MiB=274377 target_MiB=3270
+
+## build-exp-test-zebra.log
+label=exp-test-zebra estimate_MiB=10000 floor_MiB=2048 free_before_MiB=274377 toolchain=1.95.0 target=$ZLB_ROOT/targets/zallet-exp-dev-zebra jobs=4 incremental=0
+rustc: rustc 1.95.0 (59807616e 2026-04-14)  cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cmd: (cd $ZLB_ROOT/src/zallet-exp && cargo test --locked --manifest-path backends/zebra/Cargo.toml)
+env: CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0 RUSTUP_TOOLCHAIN=1.95.0 BINDGEN_EXTRA_CLANG_ARGS=-I/usr/lib/gcc/x86_64-linux-gnu/13/include
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 918.18s
+Elapsed (wall clock) time (h:mm:ss or m:ss): 23:55.55
+Maximum resident set size (kbytes): 3802408
+RESULT label=exp-test-zebra exit=0 seconds=1444 free_after_MiB=263611 target_MiB=13866
+
+## exp-checks-summary.log
+CHECK fmt-root rc=0 2026-12-10T21:43:53Z
+CHECK fmt-zebra rc=0 2026-12-10T21:43:53Z
+CHECK build-zallet rc=0 2026-12-10T21:44:13Z
+CHECK build-zallet-zebra rc=0 2026-12-10T21:58:07Z
+CHECK clippy-root rc=0 2026-12-10T22:00:08Z
+CHECK clippy-zebra rc=0 2026-12-10T22:08:19Z
+CHECK test-root rc=0 2026-12-10T22:11:00Z
+CHECK test-zebra rc=0 2026-12-10T22:35:05Z
+CHECK lockstep rc=0 2026-12-10T22:35:07Z
+EXP-CHECKS-DONE
+
+## exp-lockstep.log (last line)
+Lockstep OK: 20 crates + 3 package versions consistent across 2 lockfiles.

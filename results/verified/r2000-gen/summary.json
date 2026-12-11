@@ -1,0 +1,75 @@
+{
+ "stopped": null,
+ "sends_ok": 480,
+ "unique_txids": 480,
+ "fees_found": 480,
+ "fee_values": {
+  "10000": 480
+ },
+ "fees_total_zat": 4800000,
+ "blocks": 12,
+ "balance_end": {
+  "103843fa-6fa4-4069-b3e2-48c4d8c5b271": 2395235000,
+  "51149cd2-f360-40e0-8cba-a1ca60284bfb": 83854765000
+ },
+ "balance_expected": {
+  "51149cd2-f360-40e0-8cba-a1ca60284bfb": 83854765000,
+  "103843fa-6fa4-4069-b3e2-48c4d8c5b271": 2395235000
+ },
+ "balance_match": {
+  "51149cd2-f360-40e0-8cba-a1ca60284bfb": true,
+  "103843fa-6fa4-4069-b3e2-48c4d8c5b271": true
+ },
+ "balance_detail_end": {
+  "103843fa-6fa4-4069-b3e2-48c4d8c5b271": {
+   "orchard": {
+    "spendable": {
+     "valueZat": 2395235000
+    }
+   },
+   "total": {
+    "spendable": {
+     "valueZat": 2395235000
+    }
+   }
+  },
+  "51149cd2-f360-40e0-8cba-a1ca60284bfb": {
+   "transparent": {
+    "coinbase": {
+     "spendable": {
+      "valueZat": 16875000000
+     },
+     "pending": {
+      "valueZat": 61884675000
+     }
+    }
+   },
+   "orchard": {
+    "spendable": {
+     "valueZat": 5095090000
+    }
+   },
+   "total": {
+    "spendable": {
+     "valueZat": 21970090000
+    },
+    "pending": {
+     "valueZat": 61884675000
+    }
+   }
+  }
+ },
+ "rows_start": 1027,
+ "rows_end": 1999,
+ "db_end": {
+  "tx_count": 1069,
+  "unmined_txs": 0,
+  "locked_orchard_notes": 0,
+  "orchard_notes_with_multiple_spends": 0,
+  "orchard_nf_duplicates": 0
+ },
+ "mempool_end": 0,
+ "send_secs_median": 2.478,
+ "send_secs_p90": 3.482,
+ "total_secs": 1700.7
+}

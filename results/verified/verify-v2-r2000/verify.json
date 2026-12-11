@@ -1,0 +1,109 @@
+{
+ "rt": "$ZLB_ROOT/regtest-r2000-v2",
+ "quiet_after_secs": 40.0,
+ "tip": 138,
+ "mempool": 0,
+ "selftest": {
+  "unmodified": {
+   "cases": 50,
+   "new_false_alarm": 0,
+   "old_false_alarm": 21
+  },
+  "mutations": {
+   "list_missing_output_all_rows": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 50
+   },
+   "list_missing_output_one_row": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 31
+   },
+   "list_extra_output": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 50
+   },
+   "list_changed_value": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 50
+   },
+   "list_changed_index": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 19
+   },
+   "list_duplicated_output": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 21
+   },
+   "list_swapped_values": {
+    "cases": 40,
+    "new_detected": 40,
+    "old_detected": 19
+   },
+   "view_missing_output": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 50
+   },
+   "view_duplicated_output": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 50
+   },
+   "view_changed_value": {
+    "cases": 50,
+    "new_detected": 50,
+    "old_detected": 50
+   }
+  },
+  "txids_used": {
+   "multi_output": 40,
+   "single_output": 10
+  }
+ },
+ "outputs_check": {
+  "txids_checked": 1069,
+  "txids_with_issues": 0,
+  "issue_kinds": {},
+  "examples": {},
+  "old_comparator_mismatches_same_data": 472
+ },
+ "account_delta_mismatches": 0,
+ "rows": 1999,
+ "unique_txids": 1069,
+ "output_entries": 3981,
+ "unique_outputs": 2060,
+ "unmined_rows": 0,
+ "mined_on_chain": 1069,
+ "repeat_full_byte_identical": true,
+ "pagewalk": {
+  "rows": 1999,
+  "duplicates": 0,
+  "missing": 0,
+  "extra": 0,
+  "byte_identical_to_full": true
+ },
+ "rows_sharing_height": 1888,
+ "balance_eq_sum_delta": {
+  "51149cd2-f360-40e0-8cba-a1ca60284bfb": [
+   83854765000,
+   83854765000,
+   true
+  ],
+  "103843fa-6fa4-4069-b3e2-48c4d8c5b271": [
+   2395235000,
+   2395235000,
+   true
+  ]
+ },
+ "db": {
+  "transactions": 1069,
+  "v_tx_outputs": 2060,
+  "multi_spend_notes": 0
+ }
+}

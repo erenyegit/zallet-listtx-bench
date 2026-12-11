@@ -1,0 +1,770 @@
+{
+ "rounds": 10,
+ "instances": {
+  "base": {
+   "rt": "$ZLB_ROOT/regtest-r2000-e2e-base",
+   "exe": "$ZLB_ROOT/targets/zallet-zebra-1.95/release/zallet-zebra"
+  },
+  "exp": {
+   "rt": "$ZLB_ROOT/regtest-r2000-e2e-exp",
+   "exe": "$ZLB_ROOT/targets/zallet-exp-zebra-1.95/release/zallet-zebra"
+  }
+ },
+ "quiet_after_s": 44.2,
+ "copies_identical_at_start": {
+  "tip": true,
+  "best": true,
+  "table_counts": false,
+  "transactions_sha": true
+ },
+ "equivalence": {
+  "all": {
+   "params": [],
+   "raw_bytes_equal": true,
+   "bytes": [
+    1964938,
+    1964938
+   ],
+   "rows": 1999
+  },
+  "limit100_off0": {
+   "params": [
+    null,
+    null,
+    null,
+    0,
+    100
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    57219,
+    57219
+   ],
+   "rows": 100
+  },
+  "limit100_mid": {
+   "params": [
+    null,
+    null,
+    null,
+    999,
+    100
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    97833,
+    97833
+   ],
+   "rows": 100
+  },
+  "limit100_last_partial": {
+   "params": [
+    null,
+    null,
+    null,
+    1962,
+    100
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    36530,
+    36530
+   ],
+   "rows": 37
+  },
+  "offset_eq_rows_empty": {
+   "params": [
+    null,
+    null,
+    null,
+    1999,
+    100
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    36,
+    36
+   ],
+   "rows": 0
+  },
+  "offset_gt_rows_empty": {
+   "params": [
+    null,
+    null,
+    null,
+    2499,
+    100
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    36,
+    36
+   ],
+   "rows": 0
+  },
+  "limit0_empty": {
+   "params": [
+    null,
+    null,
+    null,
+    0,
+    0
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    36,
+    36
+   ],
+   "rows": 0
+  },
+  "accountA_all": {
+   "params": [
+    "51149cd2-f360-40e0-8cba-a1ca60284bfb"
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    1022379,
+    1022379
+   ],
+   "rows": 1069
+  },
+  "accountB_all": {
+   "params": [
+    "103843fa-6fa4-4069-b3e2-48c4d8c5b271"
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    942594,
+    942594
+   ],
+   "rows": 930
+  },
+  "accountA_limit100_off100": {
+   "params": [
+    "51149cd2-f360-40e0-8cba-a1ca60284bfb",
+    null,
+    null,
+    100,
+    100
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    117390,
+    117390
+   ],
+   "rows": 100
+  },
+  "start_mid": {
+   "params": [
+    null,
+    70
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    1925488,
+    1925488
+   ],
+   "rows": 1930
+  },
+  "end_mid": {
+   "params": [
+    null,
+    null,
+    70
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    39485,
+    39485
+   ],
+   "rows": 69
+  },
+  "range_lo_mid": {
+   "params": [
+    null,
+    35,
+    70
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    20055,
+    20055
+   ],
+   "rows": 35
+  },
+  "start_gt_tip_empty": {
+   "params": [
+    null,
+    148
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    36,
+    36
+   ],
+   "rows": 0
+  },
+  "accountB_range_lo_mid": {
+   "params": [
+    "103843fa-6fa4-4069-b3e2-48c4d8c5b271",
+    35,
+    70
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    36,
+    36
+   ],
+   "rows": 0
+  },
+  "accountA_range_lo_mid_limit50_off10": {
+   "params": [
+    "51149cd2-f360-40e0-8cba-a1ca60284bfb",
+    35,
+    70,
+    10,
+    50
+   ],
+   "raw_bytes_equal": true,
+   "bytes": [
+    14335,
+    14335
+   ],
+   "rows": 25
+  }
+ },
+ "pagewalk": {
+  "base": {
+   "rows": 1999,
+   "duplicates": 0,
+   "missing": 0,
+   "extra": 0,
+   "equal_to_own_full": true,
+   "equal_to_base_full": true
+  },
+  "exp": {
+   "rows": 1999,
+   "duplicates": 0,
+   "missing": 0,
+   "extra": 0,
+   "equal_to_own_full": true,
+   "equal_to_base_full": true
+  }
+ },
+ "host": {
+  "busy_pct": 8.41,
+  "steal_ticks": 0,
+  "loadavg_before": [
+   1.0390625,
+   1.26171875,
+   2.0224609375
+  ],
+  "loadavg_after": [
+   1.185546875,
+   1.13818359375,
+   1.6767578125
+  ]
+ },
+ "summary": {
+  "all": {
+   "base_first": 24.7043,
+   "exp_first": 0.1852,
+   "base_rounds2n": {
+    "median": 25.7831,
+    "min": 21.9631,
+    "max": 26.7706
+   },
+   "exp_rounds2n": {
+    "median": 0.201,
+    "min": 0.1843,
+    "max": 0.2293
+   },
+   "base_cpu_median": 25.83,
+   "exp_cpu_median": 0.2,
+   "paired_speedup_base_over_exp": {
+    "median": 121.2098880597015,
+    "min": 112.44265154819014,
+    "max": 140.01359832635984
+   },
+   "pair_bytes_equal": "10/10",
+   "base_median_by_position": {
+    "0": 25.94755,
+    "1": 25.3208
+   },
+   "exp_median_by_position": {
+    "0": 0.2062,
+    "1": 0.1906
+   },
+   "nondeterministic": []
+  },
+  "limit100_off0": {
+   "base_first": 1.2342,
+   "exp_first": 0.1486,
+   "base_rounds2n": {
+    "median": 1.3796,
+    "min": 1.2721,
+    "max": 1.496
+   },
+   "exp_rounds2n": {
+    "median": 0.1509,
+    "min": 0.1344,
+    "max": 0.1807
+   },
+   "base_cpu_median": 1.39,
+   "exp_cpu_median": 0.15,
+   "paired_speedup_base_over_exp": {
+    "median": 9.0175,
+    "min": 8.122071516646114,
+    "max": 10.632440476190478
+   },
+   "pair_bytes_equal": "10/10",
+   "base_median_by_position": {
+    "0": 1.34665,
+    "1": 1.4006
+   },
+   "exp_median_by_position": {
+    "0": 0.1406,
+    "1": 0.15655000000000002
+   },
+   "nondeterministic": []
+  },
+  "limit100_mid": {
+   "base_first": 1.6838,
+   "exp_first": 0.1748,
+   "base_rounds2n": {
+    "median": 1.3575,
+    "min": 1.1184,
+    "max": 1.5242
+   },
+   "exp_rounds2n": {
+    "median": 0.1491,
+    "min": 0.1277,
+    "max": 0.1829
+   },
+   "base_cpu_median": 1.36,
+   "exp_cpu_median": 0.15,
+   "paired_speedup_base_over_exp": {
+    "median": 8.771505376344086,
+    "min": 7.3050293925538865,
+    "max": 11.674236491777602
+   },
+   "pair_bytes_equal": "10/10",
+   "base_median_by_position": {
+    "0": 1.42415,
+    "1": 1.3052
+   },
+   "exp_median_by_position": {
+    "0": 0.1488,
+    "1": 0.1545
+   },
+   "nondeterministic": []
+  },
+  "accountA_all": {
+   "base_first": 15.1427,
+   "exp_first": 0.1826,
+   "base_rounds2n": {
+    "median": 13.2265,
+    "min": 12.2908,
+    "max": 13.8265
+   },
+   "exp_rounds2n": {
+    "median": 0.178,
+    "min": 0.161,
+    "max": 0.2061
+   },
+   "base_cpu_median": 13.24,
+   "exp_cpu_median": 0.17,
+   "paired_speedup_base_over_exp": {
+    "median": 70.88077731092436,
+    "min": 66.95245026686075,
+    "max": 82.15217391304347
+   },
+   "pair_bytes_equal": "10/10",
+   "base_median_by_position": {
+    "0": 13.286850000000001,
+    "1": 13.2265
+   },
+   "exp_median_by_position": {
+    "0": 0.1759,
+    "1": 0.19124999999999998
+   },
+   "nondeterministic": []
+  }
+ },
+ "raw_times": {
+  "all": {
+   "base": [
+    24.7043,
+    26.2405,
+    23.6665,
+    21.9631,
+    26.7706,
+    25.3208,
+    25.9874,
+    25.7831,
+    25.9077,
+    23.8976
+   ],
+   "exp": [
+    0.1852,
+    0.2062,
+    0.1882,
+    0.1843,
+    0.1912,
+    0.2168,
+    0.2144,
+    0.2293,
+    0.19,
+    0.201
+   ],
+   "base_cpu": [
+    24.75,
+    26.29,
+    23.7,
+    22.0,
+    26.83,
+    25.38,
+    26.05,
+    25.83,
+    25.96,
+    23.94
+   ],
+   "exp_cpu": [
+    0.18,
+    0.2,
+    0.2,
+    0.18,
+    0.19,
+    0.22,
+    0.22,
+    0.25,
+    0.19,
+    0.2
+   ],
+   "pos": {
+    "base": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "exp": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "pair_equal": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "limit100_off0": {
+   "base": [
+    1.2342,
+    1.429,
+    1.3759,
+    1.3796,
+    1.2721,
+    1.4006,
+    1.3174,
+    1.4428,
+    1.496,
+    1.2802
+   ],
+   "exp": [
+    0.1486,
+    0.1344,
+    0.1509,
+    0.1406,
+    0.1509,
+    0.1675,
+    0.1622,
+    0.16,
+    0.1807,
+    0.1398
+   ],
+   "base_cpu": [
+    1.25,
+    1.43,
+    1.38,
+    1.39,
+    1.28,
+    1.4,
+    1.31,
+    1.45,
+    1.49,
+    1.28
+   ],
+   "exp_cpu": [
+    0.15,
+    0.13,
+    0.15,
+    0.14,
+    0.15,
+    0.16,
+    0.16,
+    0.16,
+    0.18,
+    0.15
+   ],
+   "pos": {
+    "base": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "exp": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "pair_equal": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "limit100_mid": {
+   "base": [
+    1.6838,
+    1.1398,
+    1.4908,
+    1.1184,
+    1.3575,
+    1.3964,
+    1.2787,
+    1.4648,
+    1.5242,
+    1.3052
+   ],
+   "exp": [
+    0.1748,
+    0.1381,
+    0.1277,
+    0.1531,
+    0.1538,
+    0.1467,
+    0.1552,
+    0.1491,
+    0.1829,
+    0.1488
+   ],
+   "base_cpu": [
+    1.73,
+    1.14,
+    1.5,
+    1.12,
+    1.36,
+    1.41,
+    1.29,
+    1.46,
+    1.54,
+    1.3
+   ],
+   "exp_cpu": [
+    0.17,
+    0.14,
+    0.12,
+    0.16,
+    0.16,
+    0.15,
+    0.16,
+    0.15,
+    0.18,
+    0.15
+   ],
+   "pos": {
+    "base": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "exp": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "pair_equal": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "accountA_all": {
+   "base": [
+    15.1427,
+    12.5683,
+    12.6329,
+    13.2265,
+    13.8265,
+    13.6759,
+    13.7989,
+    13.4957,
+    12.7748,
+    12.2908
+   ],
+   "exp": [
+    0.1826,
+    0.1759,
+    0.1723,
+    0.161,
+    0.2007,
+    0.178,
+    0.2061,
+    0.1904,
+    0.1818,
+    0.1759
+   ],
+   "base_cpu": [
+    15.17,
+    12.59,
+    12.65,
+    13.24,
+    13.85,
+    13.7,
+    13.82,
+    13.53,
+    12.79,
+    12.31
+   ],
+   "exp_cpu": [
+    0.19,
+    0.17,
+    0.17,
+    0.15,
+    0.2,
+    0.17,
+    0.21,
+    0.2,
+    0.18,
+    0.17
+   ],
+   "pos": {
+    "base": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "exp": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "pair_equal": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ },
+ "freeze": {
+  "base": {
+   "tip": true,
+   "best": true,
+   "mempool": true,
+   "wallet_status": true,
+   "table_counts": true,
+   "transactions_sha": true
+  },
+  "exp": {
+   "tip": true,
+   "best": true,
+   "mempool": true,
+   "wallet_status": true,
+   "table_counts": true,
+   "transactions_sha": true
+  }
+ },
+ "freeze_diffs": {
+  "base": {},
+  "exp": {}
+ }
+}

@@ -1,0 +1,6 @@
+# local configuration (machine paths); copy from config.example.env
+config.env
+# Python and Cargo build output
+__pycache__/
+*.pyc
+target/
