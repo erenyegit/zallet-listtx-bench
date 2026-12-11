@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="An independent measurement of z_listtransactions in Zallet before and after batching its per-row output lookups (draft pull request zcash/zallet#1009).">
+<title>Zallet transaction history, measured</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/data.js" defer></script>
+<script src="assets/chart.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Independent benchmark report · December 2026</p>
+    <h1>Zallet transaction history, measured.</h1>
+    <p class="lead"><code>z_listtransactions</code> used to look up the outputs of every result row with a separate
+      query. Batching those lookups by transaction ID, as proposed in
+      <a href="https://github.com/zcash/zallet/issues/984">zcash/zallet#984</a>, cut a full-history call on a
+      1,999-row regtest wallet from <strong data-check="r2000.all.unpatched">25.78 s</strong> to
+      <strong class="accent" data-check="r2000.all.patched">0.201 s</strong>.</p>
+
+    <dl class="figures">
+      <div class="figure">
+        <dt>1,999 rows · full list</dt>
+        <dd><span class="from" data-check="r2000.all.unpatched">25.78 s</span> <span class="arrow" aria-hidden="true">→</span><span class="sr">to</span> <span class="to" data-check="r2000.all.patched">0.201 s</span></dd>
+        <dd class="ratio"><span data-check="r2000.all.ratio">121×</span> paired speedup</dd>
+      </div>
+      <div class="figure">
+        <dt>1,027 rows · full list</dt>
+        <dd><span class="from" data-check="r1027.all.unpatched">7.97 s</span> <span class="arrow" aria-hidden="true">→</span><span class="sr">to</span> <span class="to" data-check="r1027.all.patched">0.116 s</span></dd>
+        <dd class="ratio"><span data-check="r1027.all.ratio">68×</span> paired speedup</dd>
+      </div>
+    </dl>
+    <p class="note">Each time is the median of 9 measurements (rounds 2–10 of 10). The speedup is the median of the 9
+      per-round ratios, not the ratio of the two medians. Regtest wallet with two shielded accounts; see the
+      <a href="#limits">limitations</a>.</p>
+
+    <p class="disclaimer"><strong>Personal, independent work.</strong> This is not an official Zallet page and is not
+      endorsed by the Zallet maintainers. The change is in
+      <a href="https://github.com/zcash/zallet/pull/1009">draft pull request zcash/zallet#1009</a>, which was open
+      and not merged when this page was last checked (11 December 2026).</p>
+
+    <nav class="toc" aria-label="Sections">
+      <ul>
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#change">Change</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#correctness">Correctness</a></li>
+        <li><a href="#limits">Limitations</a></li>
+        <li><a href="#reproduce">Reproduce</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="problem" class="wrap">
+    <h2>The problem: one output query per row</h2>
+    <p>A <code>z_listtransactions</code> call first selects a page of rows from the wallet's
+      <code>v_transactions</code> view, one row per account and transaction. The handler then fetched the outputs
+      of each row with its own query against the <code>v_tx_outputs</code> view.</p>
+    <p>As <a href="https://github.com/zcash/zallet/issues/984">#984</a> describes, SQLite cannot push the
+      <code>txid</code> filter into that grouped view. Each lookup therefore scans the wallet's whole output
+      history, and the cost of a call grows with both the number of rows returned and the size of the history.</p>
+    <figure class="code">
+      <figcaption>Before (simplified; the exact SQL is in the patch)</figcaption>
+<pre><code><span class="c">-- once: the page</span>
+SELECT … FROM v_transactions WHERE … LIMIT :limit OFFSET :offset
+
+<span class="c">-- then once per row on the page</span>
+SELECT … FROM v_tx_outputs WHERE txid = :txid</code></pre>
+    </figure>
+  </section>
+
+  <section id="change" class="wrap">
+    <h2>The change: batch the lookups for a page</h2>
+    <p>The cause and the batched-query approach were identified in
+      <a href="https://github.com/zcash/zallet/issues/984">#984</a>. Pull request
+      <a href="https://github.com/zcash/zallet/pull/1009">#1009</a> implements that suggestion in the RPC handler
+      and measures it:</p>
+    <ol class="steps">
+      <li>Run the page query as before.</li>
+      <li>Collect the distinct transaction IDs on the page.</li>
+      <li>Fetch their outputs with <code>WHERE txid IN (…)</code>, at most 500 transaction IDs per query.</li>
+      <li>Attach the outputs to each row of the page.</li>
+    </ol>
+    <figure class="code">
+      <figcaption>After (simplified)</figcaption>
+<pre><code><span class="c">-- once: the page (unchanged)</span>
+SELECT … FROM v_transactions WHERE … LIMIT :limit OFFSET :offset
+
+<span class="c">-- then once per 500 distinct txids on the page</span>
+SELECT txid, … FROM v_tx_outputs WHERE txid IN (?, ?, …)</code></pre>
+    </figure>
+    <p>The page query, row order, filters and schema are unchanged. Behaviour notes from the pull request:</p>
+    <ul>
+      <li>Output order within a transaction comes from the view, as before; neither version sorts it with
+        <code>ORDER BY</code>. It was identical in every tested case.</li>
+      <li>If a page holds several undecodable outputs, a different one may be reported first, with the same error
+        type.</li>
+      <li>An empty page no longer prepares the output query.</li>
+    </ul>
+  </section>
+
+  <section id="results" class="wrap">
+    <h2>Results</h2>
+    <p>End-to-end wall time of one <code>z_listtransactions</code> JSON-RPC call, unpatched versus patched, on two
+      frozen regtest wallets.</p>
+
+    <figure class="chart-figure" aria-labelledby="chart-title">
+      <figcaption id="chart-title" class="chart-title">Time per call, before and after</figcaption>
+      <div class="controls">
+        <fieldset class="seg">
+          <legend>History size</legend>
+          <label><input type="radio" name="tier" value="r1027"><span>1,027 rows</span></label>
+          <label><input type="radio" name="tier" value="r2000" checked><span>1,999 rows</span></label>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>Call</legend>
+          <label><input type="radio" name="call" value="all" checked><span>Full list</span></label>
+          <label><input type="radio" name="call" value="limit100"><span><code>limit=100</code></span></label>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>Scale</legend>
+          <label><input type="radio" name="scale" value="linear" checked><span>Linear</span></label>
+          <label><input type="radio" name="scale" value="log"><span>Logarithmic</span></label>
+        </fieldset>
+      </div>
+      <div id="chart" class="chart"></div>
+      <noscript><p class="note">The interactive chart needs JavaScript. All medians are in the table below.</p></noscript>
+      <p id="chart-summary" class="chart-summary" aria-live="polite"></p>
+      <ul class="legend" aria-hidden="true">
+        <li><span class="sw bar"></span>median of rounds 2–10</li>
+        <li><span class="sw dot"></span>single round (2–10)</li>
+        <li><span class="sw ring"></span>round 1, excluded</li>
+      </ul>
+      <details class="rounds">
+        <summary>All 10 rounds for the selected case</summary>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr" id="rounds-caption">Per-round times</caption>
+            <thead><tr><th scope="col">Round</th><th scope="col">Called first</th><th scope="col">Unpatched (s)</th><th scope="col">Patched (s)</th><th scope="col">Ratio</th><th scope="col">In median</th></tr></thead>
+            <tbody id="rounds-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+
+    <div class="table-scroll">
+      <table class="results">
+        <caption>Median time per call (9 rounds) and paired speedup</caption>
+        <thead>
+          <tr><th scope="col">History</th><th scope="col">Call</th><th scope="col" class="num">Unpatched</th><th scope="col" class="num">Patched</th><th scope="col" class="num">Paired speedup</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1,027 rows / 577 txs</th><td>Full list</td><td class="num" data-check="r1027.all.unpatched">7.97 s</td><td class="num" data-check="r1027.all.patched">0.116 s</td><td class="num" data-check="r1027.all.ratio">68×</td></tr>
+          <tr><th scope="row">1,027 rows / 577 txs</th><td><code>limit=100</code></td><td class="num" data-check="r1027.limit100.unpatched">0.84 s</td><td class="num" data-check="r1027.limit100.patched">0.083 s</td><td class="num" data-check="r1027.limit100.ratio">9.7×</td></tr>
+          <tr><th scope="row">1,999 rows / 1,069 txs</th><td>Full list</td><td class="num" data-check="r2000.all.unpatched">25.78 s</td><td class="num" data-check="r2000.all.patched">0.201 s</td><td class="num" data-check="r2000.all.ratio">121×</td></tr>
+          <tr><th scope="row">1,999 rows / 1,069 txs</th><td><code>limit=100</code></td><td class="num" data-check="r2000.limit100.unpatched">1.38 s</td><td class="num" data-check="r2000.limit100.patched">0.151 s</td><td class="num" data-check="r2000.limit100.ratio">9.0×</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><code>limit=100</code> is the first page (offset 0). The published results also contain a mid-history
+      page and a single-account list.</p>
+  </section>
+
+  <section id="method" class="wrap">
+    <h2>How the numbers were measured</h2>
+    <ul>
+      <li><strong>Builds.</strong> Two release builds of Zallet at the same commit: unpatched <code>main</code>
+        (<code>7a6ac77</code>), and the same commit with the #1009 change (<code>bb792aa</code>). Both ran at the same time,
+        each on its own byte-identical copy of the frozen wallet, with its own <code>zebrad</code>.</li>
+      <li><strong>Rounds.</strong> 10 rounds. In each round every timed call went to both builds, one after the
+        other. The order alternated: the unpatched build went first in rounds 1, 3, 5, 7 and 9.</li>
+      <li><strong>One time.</strong> Client-side wall time of one JSON-RPC call, from sending the request until the
+        whole response body has been read. JSON parsing is not included.</li>
+      <li><strong>Medians.</strong> Round 1 is excluded and stored separately. Each time shown is the median of the
+        9 remaining measurements (rounds 2–10) for that build and call.</li>
+      <li><strong>Speedup.</strong> For each round, unpatched time ÷ patched time; the reported speedup is the median
+        of those 9 per-round ratios. This is not the ratio of the two medians: for the 1,999-row full list the paired
+        figure is <span data-check="r2000.all.ratio">121×</span>, while dividing the medians gives
+        <span data-check="r2000.all.ratio_of_medians">128×</span>.</li>
+      <li><strong>Before timing.</strong> Both wallets had to be synced and idle (Zallet CPU under 0.04 s in five
+        consecutive 2-second windows). A wallet fingerprint taken before and after the timed rounds did not change.</li>
+    </ul>
+  </section>
+
+  <section id="correctness" class="wrap">
+    <h2>Correctness checks, and their scope</h2>
+    <ul>
+      <li><strong>Same responses.</strong> For each wallet, <span data-check="r2000.equivalence">16</span> parameter
+        combinations were sent to both builds: the full list, paging (first, middle and last partial page, offsets
+        at and past the end), <code>limit=0</code>, each account, and height ranges. The raw HTTP response bodies
+        were byte-identical in all of them.</li>
+      <li><strong>Timed calls too.</strong> In every round the two builds' response bodies were byte-identical
+        (<span data-check="r2000.timed_pairs">40/40</span> timed calls per wallet), and each build returned the same
+        bytes in every round. This compares responses, not times.</li>
+      <li><strong>Paging.</strong> Walking the history 100 rows at a time reproduced the full list on both builds.</li>
+      <li><strong>Against <code>z_viewtransaction</code>.</strong> For every transaction
+        (<span data-check="r1027.txs">577</span> and <span data-check="r2000.txs">1,069</span>), the outputs and account
+        deltas matched <code>z_viewtransaction</code>, and balances equal the sum of the deltas, on both builds.</li>
+      <li><strong>Unit tests.</strong> The pull request adds two unit tests that compare the batched lookup with the
+        per-transaction query (1,007 txids crossing chunk boundaries, and an empty input).</li>
+    </ul>
+    <p class="scope">These checks cover the cases that were tried, on two regtest wallets. They show that the two
+      builds agreed there. They are not a proof that the outputs are identical for every wallet or every query.</p>
+  </section>
+
+  <section id="limits" class="wrap">
+    <h2>Limitations</h2>
+    <ul>
+      <li><strong>Regtest only.</strong> Two shielded accounts, an Orchard-heavy history and small amounts. Not
+        measured on a large real wallet.</li>
+      <li><strong>Small data sets.</strong> 1,027 and 1,999 rows. For full-list calls the larger tested wallet showed a
+        greater speedup (<span data-check="r2000.all.ratio">121×</span> vs <span data-check="r1027.all.ratio">68×</span>);
+        with <code>limit=100</code> it was similar (<span data-check="r2000.limit100.ratio">9.0×</span> vs
+        <span data-check="r1027.limit100.ratio">9.7×</span>). Other sizes were not measured. No single figure applies to
+        other wallets.</li>
+      <li><strong>Warm caches.</strong> The operating-system page cache was not dropped, the timed rounds ran after
+        the untimed checks on the same processes, and round 1 is left out of the medians. The figures describe warm
+        calls, not a cold start.</li>
+      <li><strong>Shared vCPU.</strong> One KVM host with 12 shared vCPUs, with visible run-to-run variation: the
+        unpatched 1,027-row full list measured 6.67 s in another session and 7.97 s here. The ratios come from paired
+        calls within one run.</li>
+      <li><strong>Memory not measured.</strong> Memory cost was not measured, and no in-process profiler was
+        available.</li>
+      <li><strong>Toolchain note.</strong> The 1,027-row wallet was generated with Rust 1.97.0 builds of the same
+        Zallet commit; every measurement used Rust 1.95.0 builds. Zallet's integration tests were not run.</li>
+    </ul>
+  </section>
+
+  <section id="reproduce" class="wrap">
+    <h2>Sources and reproduction</h2>
+    <ul class="links">
+      <li><a href="https://github.com/erenyegit/zallet-listtx-bench">github.com/erenyegit/zallet-listtx-bench</a> —
+        scripts, results with local paths redacted, build record and test notes (commit <code>81a689f</code>, MIT OR Apache-2.0).</li>
+      <li><a href="https://github.com/zcash/zallet/pull/1009">zcash/zallet#1009</a> — the change measured here
+        (draft; head <code>bb792aa</code>).</li>
+      <li><a href="https://github.com/zcash/zallet/issues/984">zcash/zallet#984</a> — the issue that identified the cause
+        and proposed the batched lookup.</li>
+    </ul>
+    <div class="table-scroll">
+      <table class="versions">
+        <caption>Versions</caption>
+        <tbody>
+          <tr><th scope="row">Zallet</th><td><code>7a6ac77</code> (unpatched) and <code>7a6ac77</code> + #1009 (patched), Rust 1.95.0</td></tr>
+          <tr><th scope="row">Zebra</th><td>v7.0.0 (<code>e8db87e</code>), built with <code>--features indexer</code>, Rust 1.91.0</td></tr>
+          <tr><th scope="row">SQLite</th><td>3.50.2, bundled through rusqlite 0.37.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The repository README has the full steps. In short, with the paths set in <code>config.env</code>:</p>
+<pre class="cmd"><code>python3 -I scripts/setup_regtest.py
+python3 -I scripts/gen_history.py 513 &amp;&amp; python3 -I scripts/gen_history.py 1025
+python3 -I scripts/lifecycle.py stop
+scripts/run_e2e.sh "$ZLB_ROOT/regtest" r1027 38280 38290 10</code></pre>
+    <p>A new run creates a new chain and wallet, so row counts land near, not exactly on, the published ones.
+      Compare the shape and the paired ratios, not the transaction IDs. The packaged scripts were smoke-tested on a
+      clean regtest (see <code>TESTING.md</code>); the published numbers were not re-measured with them.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Independent work by <a href="https://github.com/erenyegit">erenyegit</a>. Not affiliated with or endorsed by the
+      Zallet maintainers.</p>
+    <p>Figures checked against the recorded results in repository commit <code>81a689f</code> on 11 December 2026.
+      This page sets no cookies, has no analytics and loads nothing from other sites.</p>
+  </div>
+</footer>
+</body>
+</html>
